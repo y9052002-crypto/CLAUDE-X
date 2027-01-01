@@ -1,0 +1,34 @@
+name: Build CLAUDE X
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q CLAUDE_X_Independent_AI_Project.zip -d source
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          cd source/ClaudeX
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CLAUDE-X-APK
+          path: source/ClaudeX/app/build/outputs/apk/debug/*.apk
